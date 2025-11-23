@@ -1,0 +1,459 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 90%;
+    max-width: 800px;
+    margin: 20px auto;
+}
+
+header {
+    text-align: center;
+    color: #ffffff;
+    margin-bottom: 30px;
+}
+
+.logo {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    background-color: white;
+    padding: 5px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    font-weight: 700;
+}
+
+.subtitle {
+    margin-top: 10px;
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+.step-container {
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    margin-bottom: 20px;
+}
+
+.step-container h2 {
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+input[type="text"],
+input[type="password"],
+select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.form-hint {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.85em;
+    color: #666;
+    font-style: italic;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+select {
+    background-color: white;
+    cursor: pointer;
+}
+
+.btn-primary, .btn-secondary {
+    width: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+    border: none;
+    padding: 15px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-top: 10px;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    margin-top: 20px;
+}
+
+.status-message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: 500;
+}
+
+.status-loading {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.status-success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-error {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+/* Services List */
+.services-container {
+    text-align: center;
+}
+
+.account-info {
+    background-color: #e3f2fd;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    text-align: left;
+    border-left: 4px solid #2196f3;
+}
+
+.account-info p {
+    margin: 8px 0;
+    color: #333;
+    font-size: 1em;
+}
+
+.account-info strong {
+    color: #1976d2;
+}
+
+.loading-animation-container {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.loading-animation {
+    width: 150px;
+    height: 150px;
+    animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.progress-info {
+    color: #666;
+    margin-bottom: 30px;
+    margin-top: 20px;
+}
+
+.services-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.service-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    border: 2px solid #e0e0e0;
+    transition: all 0.3s;
+}
+
+.service-item.processing {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+}
+
+.service-item.completed {
+    background-color: #e8f5e9;
+    border-color: #4caf50;
+}
+
+.service-icon {
+    font-size: 1.5em;
+    margin-right: 12px;
+    min-width: 30px;
+    text-align: center;
+}
+
+.service-name {
+    flex: 1;
+    font-weight: 500;
+    color: #333;
+}
+
+.service-status {
+    font-size: 0.85em;
+    color: #666;
+    font-weight: 600;
+}
+
+.service-item.completed .service-status {
+    color: #2e7d32;
+}
+
+.service-item.processing .service-status {
+    color: #1976d2;
+}
+
+/* Progress Bar */
+.progress-bar-container {
+    margin-top: 30px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 30px;
+    background-color: #e0e0e0;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.5s ease;
+    width: 0%;
+    border-radius: 15px;
+}
+
+.progress-text {
+    text-align: center;
+    color: #666;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+/* Download Section */
+.download-container {
+    text-align: center;
+}
+
+.download-container h2 {
+    color: #4caf50;
+    margin-bottom: 20px;
+}
+
+.download-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 30px 0;
+}
+
+.download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 24px;
+    border-radius: 5px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.download-btn span {
+    font-size: 1.2em;
+}
+
+/* Error Container */
+.error-container {
+    margin-top: 20px;
+}
+
+.error-message {
+    background: #fee;
+    color: #c33;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 4px solid #c33;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* SSO Wizard Styles */
+.sso-step {
+    margin: 20px 0;
+}
+
+.sso-step h3 {
+    color: #333;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.auth-info {
+    background-color: #e3f2fd;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #2196f3;
+}
+
+.auth-message p {
+    margin: 10px 0;
+    color: #333;
+}
+
+.auth-link {
+    color: #1976d2;
+    text-decoration: none;
+    font-weight: 600;
+    word-break: break-all;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+.auth-instruction {
+    font-style: italic;
+    color: #666;
+}
+
+.auth-code-prompt {
+    font-weight: 600;
+    color: #1976d2;
+    margin-top: 15px !important;
+}
+
+.accounts-list, .roles-list {
+    margin: 20px 0;
+}
+
+.account-item, .role-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    margin: 10px 0;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+    border: 2px solid #e0e0e0;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.account-item:hover, .role-item:hover {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+}
+
+.account-item input[type="radio"],
+.role-item input[type="radio"] {
+    margin-right: 15px;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.account-item label, .role-item label {
+    flex: 1;
+    cursor: pointer;
+    color: #333;
+}
+
+.account-item input[type="radio"]:checked + label,
+.role-item input[type="radio"]:checked + label {
+    color: #1976d2;
+    font-weight: 600;
+}
+
+.account-item:has(input[type="radio"]:checked),
+.role-item:has(input[type="radio"]:checked) {
+    background-color: #e3f2fd;
+    border-color: #2196f3;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container {
+        width: 95%;
+    }
+    
+    .services-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .download-buttons {
+        flex-direction: column;
+    }
+    
+    .download-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

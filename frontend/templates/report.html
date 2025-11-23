@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Inventory Report</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>AWS Inventory Report</h1>
+        <p>Generated on: {{ timestamp }}</p>
+        
+        {% if report_data %}
+            <h2>Inventory Summary</h2>
+            <div class="report">
+                {% for service, items in report_data.items() %}
+                    <h3>{{ service }}</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                {% for key in items[0].keys() %}
+                                    <th>{{ key }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    {% for value in item.values() %}
+                                        <td>{{ value }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No data available. Please check your AWS credentials and try again.</p>
+        {% endif %}
+        
+        <a href="{{ url_for('index') }}">Back to Home</a>
+    </div>
+</body>
+</html>

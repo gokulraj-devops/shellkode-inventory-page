@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shellkode Inventory</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <img src="https://media.licdn.com/dms/image/v2/D560BAQECiBNB0qyVHw/company-logo_200_200/B56ZiZpiTJG4AI-/0/1754924460613/shellkode_logo?e=2147483647&v=beta&t=_uOoT9jBCR6r8agEV4bKAN3YsYS_2Pd9fxgFqP7Dq2E" alt="Shellkode Logo" class="logo">
+            <h1>Shellkode Inventory</h1>
+            <p class="subtitle">AWS Resource Inventory Report Generator</p>
+        </header>
+        
+        <!-- Step 1: Credentials Input -->
+        <div id="step1" class="step-container">
+            <div class="form-container">
+                <h2>Step 1: AWS Login</h2>
+                <form id="credentials-form">
+                    <div class="form-group">
+                        <label for="login-method">Login Method:</label>
+                        <select id="login-method" name="login-method" required onchange="toggleLoginMethod()">
+                            <option value="sso">AWS SSO Configuration</option>
+                            <option value="sso-temp">AWS SSO Temporary Credentials</option>
+                            <option value="credentials">Access Key & Secret Key</option>
+                        </select>
+                    </div>
+                    
+                    <!-- SSO Configuration Wizard -->
+                    <div id="sso-wizard" style="display:none;">
+                        <!-- Step 1: SSO Start URL and Region -->
+                        <div id="sso-step1" class="sso-step">
+                            <h3>Step 1: SSO Configuration</h3>
+                            <div class="form-group">
+                                <label for="sso-start-url">SSO Start URL:</label>
+                                <input type="text" id="sso-start-url" name="sso-start-url" placeholder="https://d-xxxxxxxxxx.awsapps.com/start">
+                                <small class="form-hint">Enter your AWS SSO start URL</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="sso-region">SSO Region:</label>
+                                <select id="sso-region" name="sso-region">
+                                    <option value="ap-south-1" selected>ap-south-1</option>
+                                    <option value="us-east-1">us-east-1</option>
+                                    <option value="us-west-2">us-west-2</option>
+                                    <option value="eu-west-1">eu-west-1</option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn-primary" onclick="ssoStep1Next()">Next</button>
+                        </div>
+                        
+                        <!-- Step 2: Authorization Code -->
+                        <div id="sso-step2" class="sso-step" style="display:none;">
+                            <h3>Step 2: Authorization</h3>
+                            <div id="sso-auth-info" class="auth-info"></div>
+                            <div class="form-group">
+                                <label for="sso-auth-code">Enter Authorization Code:</label>
+                                <input type="text" id="sso-auth-code" name="sso-auth-code" placeholder="XXXX-XXXX">
+                                <small class="form-hint">Enter the code shown in your browser</small>
+                            </div>
+                            <button type="button" class="btn-secondary" onclick="ssoStep2Back()">Back</button>
+                            <button type="button" class="btn-primary" onclick="ssoStep2Next()">Next</button>
+                        </div>
+                        
+                        <!-- Step 3: Select Account -->
+                        <div id="sso-step3" class="sso-step" style="display:none;">
+                            <h3>Step 3: Select AWS Account</h3>
+                            <div id="sso-accounts-list" class="accounts-list"></div>
+                            <button type="button" class="btn-secondary" onclick="ssoStep3Back()">Back</button>
+                            <button type="button" class="btn-primary" onclick="ssoStep3Next()" id="sso-step3-next" disabled>Next</button>
+                        </div>
+                        
+                        <!-- Step 4: Select Role -->
+                        <div id="sso-step4" class="sso-step" style="display:none;">
+                            <h3>Step 4: Select Role</h3>
+                            <div id="sso-roles-list" class="roles-list"></div>
+                            <button type="button" class="btn-secondary" onclick="ssoStep4Back()">Back</button>
+                            <button type="button" class="btn-primary" onclick="ssoStep4Next()" id="sso-step4-next" disabled>Next</button>
+                        </div>
+                        
+                        <!-- Step 5: CLI Configuration -->
+                        <div id="sso-step5" class="sso-step" style="display:none;">
+                            <h3>Step 5: CLI Configuration</h3>
+                            <div class="form-group">
+                                <label for="sso-cli-region">CLI Default Region:</label>
+                                <select id="sso-cli-region" name="sso-cli-region">
+                                    <option value="ap-south-1" selected>ap-south-1</option>
+                                    <option value="us-east-1">us-east-1</option>
+                                    <option value="us-west-2">us-west-2</option>
+                                    <option value="eu-west-1">eu-west-1</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sso-cli-output">CLI Default Output Format:</label>
+                                <select id="sso-cli-output" name="sso-cli-output">
+                                    <option value="json" selected>json</option>
+                                    <option value="yaml">yaml</option>
+                                    <option value="text">text</option>
+                                    <option value="table">table</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sso-profile-name">CLI Profile Name:</label>
+                                <input type="text" id="sso-profile-name" name="sso-profile-name" placeholder="Auto-generated or custom name">
+                                <small class="form-hint">Leave empty for auto-generated name</small>
+                            </div>
+                            <button type="button" class="btn-secondary" onclick="ssoStep5Back()">Back</button>
+                            <button type="button" class="btn-primary" onclick="ssoStep5Next()">Complete Configuration</button>
+                        </div>
+                    </div>
+                    
+                    <!-- SSO Temporary Credentials Fields -->
+                    <div id="sso-temp-fields" style="display:none;">
+                        <div class="form-group">
+                            <label for="sso-access-key">Access Key:</label>
+                            <input type="text" id="sso-access-key" name="sso-access-key" placeholder="Enter your AWS SSO Access Key">
+                            <small class="form-hint">Temporary access key generated by AWS SSO (STS)</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sso-secret-key">Secret Key:</label>
+                            <input type="password" id="sso-secret-key" name="sso-secret-key" placeholder="Enter your AWS SSO Secret Key">
+                            <small class="form-hint">Temporary secret key generated by AWS SSO (STS)</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sso-session-token">Session Token:</label>
+                            <input type="text" id="sso-session-token" name="sso-session-token" placeholder="Enter your AWS SSO Session Token">
+                            <small class="form-hint">Temporary session token generated by AWS SSO (STS)</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Access Key Login Fields -->
+                    <div id="credentials-fields" style="display:none;">
+                        <div class="form-group">
+                            <label for="access-key">AWS Access Key:</label>
+                            <input type="text" id="access-key" name="access-key" placeholder="Enter your AWS Access Key">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="secret-key">AWS Secret Key:</label>
+                            <input type="password" id="secret-key" name="secret-key" placeholder="Enter your AWS Secret Key">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="region">AWS Region:</label>
+                        <select id="region" name="region" required>
+                            <option value="ap-south-1" selected>Asia Pacific (Mumbai) - ap-south-1</option>
+                            <option value="us-east-1">US East (N. Virginia) - us-east-1</option>
+                            <option value="us-east-2">US East (Ohio) - us-east-2</option>
+                            <option value="us-west-1">US West (N. California) - us-west-1</option>
+                            <option value="us-west-2">US West (Oregon) - us-west-2</option>
+                            <option value="af-south-1">Africa (Cape Town) - af-south-1</option>
+                            <option value="ap-east-1">Asia Pacific (Hong Kong) - ap-east-1</option>
+                            <option value="ap-southeast-1">Asia Pacific (Singapore) - ap-southeast-1</option>
+                            <option value="ap-southeast-2">Asia Pacific (Sydney) - ap-southeast-2</option>
+                            <option value="ap-southeast-3">Asia Pacific (Jakarta) - ap-southeast-3</option>
+                            <option value="ap-southeast-4">Asia Pacific (Melbourne) - ap-southeast-4</option>
+                            <option value="ap-northeast-1">Asia Pacific (Tokyo) - ap-northeast-1</option>
+                            <option value="ap-northeast-2">Asia Pacific (Seoul) - ap-northeast-2</option>
+                            <option value="ap-northeast-3">Asia Pacific (Osaka) - ap-northeast-3</option>
+                            <option value="ca-central-1">Canada (Central) - ca-central-1</option>
+                            <option value="ca-west-1">Canada West (Calgary) - ca-west-1</option>
+                            <option value="eu-central-1">Europe (Frankfurt) - eu-central-1</option>
+                            <option value="eu-central-2">Europe (Zurich) - eu-central-2</option>
+                            <option value="eu-west-1">Europe (Ireland) - eu-west-1</option>
+                            <option value="eu-west-2">Europe (London) - eu-west-2</option>
+                            <option value="eu-west-3">Europe (Paris) - eu-west-3</option>
+                            <option value="eu-south-1">Europe (Milan) - eu-south-1</option>
+                            <option value="eu-south-2">Europe (Spain) - eu-south-2</option>
+                            <option value="eu-north-1">Europe (Stockholm) - eu-north-1</option>
+                            <option value="il-central-1">Israel (Tel Aviv) - il-central-1</option>
+                            <option value="me-south-1">Middle East (Bahrain) - me-south-1</option>
+                            <option value="me-central-1">Middle East (UAE) - me-central-1</option>
+                            <option value="sa-east-1">South America (São Paulo) - sa-east-1</option>
+                            <option value="cn-north-1">China (Beijing) - cn-north-1</option>
+                            <option value="cn-northwest-1">China (Ningxia) - cn-northwest-1</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" id="login-btn" class="btn-primary">Login to AWS</button>
+                </form>
+                <div id="login-status" class="status-message" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- Step 2: Services Progress -->
+        <div id="step2" class="step-container" style="display:none;">
+            <div class="services-container">
+                <h2>Step 2: Collecting AWS Resources</h2>
+                <div id="account-info" class="account-info" style="display:none;">
+                    <p><strong>Account Name:</strong> <span id="account-name">-</span></p>
+                    <p><strong>Account ID:</strong> <span id="account-id">-</span></p>
+                </div>
+                <div class="loading-animation-container">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0fRLO8aBhFrQ8tUrmrMOBUCzSZc0FWw6GOQ&s" alt="Loading..." class="loading-animation">
+                </div>
+                <p class="progress-info">Inventory collection in progress. Please wait...</p>
+                <div id="services-list" class="services-list"></div>
+                <div id="progress-bar-container" style="display:none;">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <p id="progress-text" class="progress-text">0% Complete</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Step 3: Download -->
+        <div id="step3" class="step-container" style="display:none;">
+            <div class="download-container">
+                <h2>✅ All Services Completed!</h2>
+                <p>Your AWS inventory report is ready. Download the files below:</p>
+                <div class="download-buttons">
+                    <a id="download-excel" class="download-btn" href="#" download>
+                        <span>📊</span> Download Excel
+                    </a>
+                    <a id="download-json" class="download-btn" href="#" download>
+                        <span>📄</span> Download JSON
+                    </a>
+                    <a id="download-html" class="download-btn" href="#" download>
+                        <span>🌐</span> Download HTML
+                    </a>
+                </div>
+                <button id="new-report-btn" class="btn-secondary">Generate New Report</button>
+            </div>
+        </div>
+        
+        <!-- Error Message -->
+        <div id="error-container" class="error-container" style="display:none;">
+            <div id="error-message" class="error-message"></div>
+        </div>
+    </div>
+    <script>
+        let ssoWizardData = {
+            startUrl: '',
+            ssoRegion: '',
+            authCode: '',
+            accountId: '',
+            roleName: '',
+            cliRegion: '',
+            cliOutput: 'json',
+            profileName: ''
+        };
+        
+        function toggleLoginMethod() {
+            const loginMethod = document.getElementById('login-method').value;
+            const ssoWizard = document.getElementById('sso-wizard');
+            const ssoTempFields = document.getElementById('sso-temp-fields');
+            const credentialsFields = document.getElementById('credentials-fields');
+            const accessKeyInput = document.getElementById('access-key');
+            const secretKeyInput = document.getElementById('secret-key');
+            const ssoAccessKeyInput = document.getElementById('sso-access-key');
+            const ssoSecretKeyInput = document.getElementById('sso-secret-key');
+            const ssoSessionTokenInput = document.getElementById('sso-session-token');
+            
+            // Reset wizard
+            resetSSOWizard();
+            
+            if (loginMethod === 'sso') {
+                ssoWizard.style.display = 'block';
+                ssoTempFields.style.display = 'none';
+                credentialsFields.style.display = 'none';
+                accessKeyInput.removeAttribute('required');
+                secretKeyInput.removeAttribute('required');
+                ssoAccessKeyInput.removeAttribute('required');
+                ssoSecretKeyInput.removeAttribute('required');
+                ssoSessionTokenInput.removeAttribute('required');
+            } else if (loginMethod === 'sso-temp') {
+                ssoWizard.style.display = 'none';
+                ssoTempFields.style.display = 'block';
+                credentialsFields.style.display = 'none';
+                accessKeyInput.removeAttribute('required');
+                secretKeyInput.removeAttribute('required');
+                ssoAccessKeyInput.setAttribute('required', 'required');
+                ssoSecretKeyInput.setAttribute('required', 'required');
+                ssoSessionTokenInput.setAttribute('required', 'required');
+            } else {
+                ssoWizard.style.display = 'none';
+                ssoTempFields.style.display = 'none';
+                credentialsFields.style.display = 'block';
+                accessKeyInput.setAttribute('required', 'required');
+                secretKeyInput.setAttribute('required', 'required');
+                ssoAccessKeyInput.removeAttribute('required');
+                ssoSecretKeyInput.removeAttribute('required');
+                ssoSessionTokenInput.removeAttribute('required');
+            }
+        }
+        
+        function resetSSOWizard() {
+            // Show step 1, hide others
+            document.getElementById('sso-step1').style.display = 'block';
+            document.getElementById('sso-step2').style.display = 'none';
+            document.getElementById('sso-step3').style.display = 'none';
+            document.getElementById('sso-step4').style.display = 'none';
+            document.getElementById('sso-step5').style.display = 'none';
+            ssoWizardData = {
+                startUrl: '',
+                ssoRegion: '',
+                authCode: '',
+                accountId: '',
+                roleName: '',
+                cliRegion: '',
+                cliOutput: 'json',
+                profileName: ''
+            };
+        }
+        
+        function ssoStep1Next() {
+            const startUrl = document.getElementById('sso-start-url').value;
+            const ssoRegion = document.getElementById('sso-region').value;
+            
+            if (!startUrl) {
+                alert('Please enter SSO Start URL');
+                return;
+            }
+            
+            ssoWizardData.startUrl = startUrl;
+            ssoWizardData.ssoRegion = ssoRegion;
+            
+            // Move to step 2 and initiate authorization
+            document.getElementById('sso-step1').style.display = 'none';
+            document.getElementById('sso-step2').style.display = 'block';
+            
+            initiateSSOAuth();
+        }
+        
+        function ssoStep2Back() {
+            document.getElementById('sso-step2').style.display = 'none';
+            document.getElementById('sso-step1').style.display = 'block';
+        }
+        
+        function ssoStep2Next() {
+            const authCode = document.getElementById('sso-auth-code').value;
+            if (!authCode) {
+                alert('Please enter the authorization code');
+                return;
+            }
+            
+            ssoWizardData.authCode = authCode;
+            
+            // Move to step 3 and get accounts
+            document.getElementById('sso-step2').style.display = 'none';
+            document.getElementById('sso-step3').style.display = 'block';
+            
+            getSSOAccounts();
+        }
+        
+        function ssoStep3Back() {
+            document.getElementById('sso-step3').style.display = 'none';
+            document.getElementById('sso-step2').style.display = 'block';
+        }
+        
+        function ssoStep3Next() {
+            if (!ssoWizardData.accountId) {
+                alert('Please select an account');
+                return;
+            }
+            
+            // Move to step 4 and get roles
+            document.getElementById('sso-step3').style.display = 'none';
+            document.getElementById('sso-step4').style.display = 'block';
+            
+            getSSORoles();
+        }
+        
+        function ssoStep4Back() {
+            document.getElementById('sso-step4').style.display = 'none';
+            document.getElementById('sso-step3').style.display = 'block';
+        }
+        
+        function ssoStep4Next() {
+            if (!ssoWizardData.roleName) {
+                alert('Please select a role');
+                return;
+            }
+            
+            // Move to step 5
+            document.getElementById('sso-step4').style.display = 'none';
+            document.getElementById('sso-step5').style.display = 'block';
+            
+            // Pre-fill profile name
+            const profileName = ssoWizardData.roleName + '-' + ssoWizardData.accountId;
+            document.getElementById('sso-profile-name').value = profileName;
+        }
+        
+        function ssoStep5Back() {
+            document.getElementById('sso-step5').style.display = 'none';
+            document.getElementById('sso-step4').style.display = 'block';
+        }
+        
+        function ssoStep5Next() {
+            const cliRegion = document.getElementById('sso-cli-region').value;
+            const cliOutput = document.getElementById('sso-cli-output').value;
+            const profileName = document.getElementById('sso-profile-name').value || 
+                              (ssoWizardData.roleName + '-' + ssoWizardData.accountId);
+            
+            ssoWizardData.cliRegion = cliRegion;
+            ssoWizardData.cliOutput = cliOutput;
+            ssoWizardData.profileName = profileName;
+            
+            // Complete SSO configuration
+            completeSSOConfiguration();
+        }
+        
+        function initiateSSOAuth() {
+            const formData = new FormData();
+            formData.append('sso_start_url', ssoWizardData.startUrl);
+            formData.append('sso_region', ssoWizardData.ssoRegion);
+            
+            fetch('/sso/initiate', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                const authInfo = document.getElementById('sso-auth-info');
+                authInfo.innerHTML = `
+                    <div class="auth-message">
+                        <p><strong>Authorization URL:</strong></p>
+                        <p><a href="${data.device_url}" target="_blank" class="auth-link">${data.device_url}</a></p>
+                        <p class="auth-instruction">The browser should open automatically. If not, click the link above.</p>
+                        <p class="auth-code-prompt">Enter the authorization code shown in your browser:</p>
+                    </div>
+                `;
+            })
+            .catch(error => {
+                alert('Error initiating SSO: ' + error.message);
+            });
+        }
+        
+        function getSSOAccounts() {
+            const formData = new FormData();
+            formData.append('sso_start_url', ssoWizardData.startUrl);
+            formData.append('sso_region', ssoWizardData.ssoRegion);
+            formData.append('auth_code', ssoWizardData.authCode);
+            
+            fetch('/sso/accounts', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                const accountsList = document.getElementById('sso-accounts-list');
+                accountsList.innerHTML = '';
+                
+                data.accounts.forEach(account => {
+                    const accountDiv = document.createElement('div');
+                    accountDiv.className = 'account-item';
+                    accountDiv.innerHTML = `
+                        <input type="radio" name="sso-account" value="${account.account_id}" id="account-${account.account_id}" 
+                               onchange="ssoWizardData.accountId='${account.account_id}'; document.getElementById('sso-step3-next').disabled=false;">
+                        <label for="account-${account.account_id}">
+                            <strong>Account ID:</strong> ${account.account_id}<br>
+                            <small>Account Name: ${account.account_name || 'N/A'}</small>
+                        </label>
+                    `;
+                    accountsList.appendChild(accountDiv);
+                });
+            })
+            .catch(error => {
+                alert('Error getting accounts: ' + error.message);
+            });
+        }
+        
+        function getSSORoles() {
+            const formData = new FormData();
+            formData.append('sso_start_url', ssoWizardData.startUrl);
+            formData.append('sso_region', ssoWizardData.ssoRegion);
+            formData.append('auth_code', ssoWizardData.authCode);
+            formData.append('account_id', ssoWizardData.accountId);
+            
+            fetch('/sso/roles', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                const rolesList = document.getElementById('sso-roles-list');
+                rolesList.innerHTML = '';
+                
+                data.roles.forEach(role => {
+                    const roleDiv = document.createElement('div');
+                    roleDiv.className = 'role-item';
+                    roleDiv.innerHTML = `
+                        <input type="radio" name="sso-role" value="${role.role_name}" id="role-${role.role_name}" 
+                               onchange="ssoWizardData.roleName='${role.role_name}'; document.getElementById('sso-step4-next').disabled=false;">
+                        <label for="role-${role.role_name}">
+                            <strong>Role Name:</strong> ${role.role_name}
+                        </label>
+                    `;
+                    rolesList.appendChild(roleDiv);
+                });
+            })
+            .catch(error => {
+                alert('Error getting roles: ' + error.message);
+            });
+        }
+        
+        function completeSSOConfiguration() {
+            const formData = new FormData();
+            formData.append('sso_start_url', ssoWizardData.startUrl);
+            formData.append('sso_region', ssoWizardData.ssoRegion);
+            formData.append('auth_code', ssoWizardData.authCode);
+            formData.append('account_id', ssoWizardData.accountId);
+            formData.append('role_name', ssoWizardData.roleName);
+            formData.append('cli_region', ssoWizardData.cliRegion);
+            formData.append('cli_output', ssoWizardData.cliOutput);
+            formData.append('profile_name', ssoWizardData.profileName);
+            formData.append('region', document.getElementById('region').value);
+            
+            const loginBtn = document.getElementById('login-btn');
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Configuring...";
+            
+            fetch('/sso/configure', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = "Login to AWS";
+                    return;
+                }
+                
+                if (data.status === "success") {
+                    // Store services and account info
+                    services = data.services || [];
+                    storedCredentials = {
+                        loginMethod: 'sso',
+                        region: document.getElementById('region').value,
+                        profileName: ssoWizardData.profileName,
+                        accountName: data.account_name,
+                        accountId: data.account_id
+                    };
+                    
+                    // Move to step 2 (services collection)
+                    setTimeout(() => {
+                        step1.style.display = "none";
+                        step2.style.display = "block";
+                        
+                        // Display account information
+                        const accountInfo = document.getElementById("account-info");
+                        const accountNameSpan = document.getElementById("account-name");
+                        const accountIdSpan = document.getElementById("account-id");
+                        
+                        if (accountInfo && accountNameSpan && accountIdSpan) {
+                            accountNameSpan.textContent = data.account_name || "N/A";
+                            accountIdSpan.textContent = data.account_id || "N/A";
+                            accountInfo.style.display = "block";
+                        }
+                        
+                        startInventoryCollection();
+                    }, 1000);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+                loginBtn.disabled = false;
+                loginBtn.textContent = "Login to AWS";
+            });
+        }
+    </script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

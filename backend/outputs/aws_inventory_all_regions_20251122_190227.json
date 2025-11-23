@@ -1,0 +1,22 @@
+{
+  "S3_Buckets": [],
+  "IAM_Roles": [],
+  "IAM_Users": [],
+  "Route53_HostedZones": [],
+  "EC2_Instances": [],
+  "RDS_Instances": [],
+  "Lambda_Functions": [],
+  "VPCs": [],
+  "Security_Groups": [],
+  "Load_Balancers": [],
+  "EBS_Volumes": [],
+  "Snapshots": [],
+  "ECS_Clusters": [],
+  "EKS_Clusters": [],
+  "CloudFormation_Stacks": [],
+  "SNS_Topics": [],
+  "SQS_Queues": [],
+  "DynamoDB_Tables": [],
+  "ElastiCache_Clusters": [],
+  "Redshift_Clusters": []
+}
